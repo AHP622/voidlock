@@ -1,7 +1,7 @@
 """In-window modal dialogs and toasts (no OS windows, so they animate and trap focus reliably)."""
-from PySide6.QtCore import QEasingCurve, QEventLoop, QPoint, QRectF, Qt, QTimer
+from PySide6.QtCore import QEasingCurve, QEvent, QEventLoop, QPoint, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QPainter, QPen
-from PySide6.QtWidgets import (QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLineEdit, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLineEdit, QScrollArea, QVBoxLayout, QWidget)
 
 from .icons import paint_icon
 from .theme import Motion, T, font, qc
@@ -32,9 +32,10 @@ class Modal(QWidget):
         self.v.setContentsMargins(26, 24, 26, 22)
         self.v.setSpacing(12)
         self.body = None
+        self._scroll = None
 
     def build(self, title, message=None, body=None, confirm="Confirm", cancel="Cancel", danger=False,
-              validator=None, cooldown=0, icon=None, icon_color=None, width=460):
+              validator=None, cooldown=0, icon=None, icon_color=None, width=460, scroll=False):
         icon_color = icon_color if icon_color is not None else T.cyan
         self.panel.setFixedWidth(width)
         head = QHBoxLayout()
@@ -48,7 +49,20 @@ class Modal(QWidget):
             self.v.addWidget(label(message, 13, color=T.text2, wrap=True))
         if body is not None:
             self.body = body
-            self.v.addWidget(body)
+            if scroll:
+                # a long form (the report dialog) scrolls inside the panel instead of running out of the window
+                sa = QScrollArea()
+                sa.setWidgetResizable(True)
+                sa.setFrameShape(QFrame.Shape.NoFrame)
+                sa.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+                sa.setStyleSheet("QScrollArea{background:transparent;border:none;} QScrollArea>QWidget>QWidget{background:transparent;}")
+                sa.setWidget(body)
+                self._scroll = sa
+                self.v.addWidget(sa)
+            else:
+                self.v.addWidget(body)
+            # the body can grow or shrink while the dialog is open (the report form shows other rows per period): re-fit the panel
+            body.installEventFilter(self)
         if body is not None:
             # a body wider than the panel would be squashed (and the panel's height computed for the wrong width)
             m = self.v.contentsMargins()
@@ -118,7 +132,32 @@ class Modal(QWidget):
         self._place(self._k)
         self.update()
 
+    def eventFilter(self, obj, ev):
+        if obj is self.body and ev.type() == QEvent.Type.LayoutRequest and self.isVisible() and not getattr(self, "_closing", False):
+            QTimer.singleShot(0, self._refit)
+        return super().eventFilter(obj, ev)
+
+    def _refit(self):
+        if self.isVisible() and not getattr(self, "_closing", False):
+            self._place(self._k)
+
+    def _fit_scroll(self):
+        """Gives the scrolling body its full height, or as much as the window allows."""
+        sa = self._scroll
+        sa.setMinimumHeight(0)
+        sa.setMaximumHeight(16777215)
+        want = self.body.sizeHint().height() + 2
+        sa.setFixedHeight(want)
+        self.v.activate()
+        room = self.height() - 16
+        full = self.panel.sizeHint().height()
+        if self.height() > 0 and full > room:
+            sa.setFixedHeight(max(120, want - (full - room)))
+            self.v.activate()
+
     def _place(self, k):
+        if self._scroll is not None:
+            self._fit_scroll()
         self.panel.adjustSize()
         x = (self.width() - self.panel.width()) // 2
         y = (self.height() - self.panel.height()) // 2 + int((1 - k) * 22)

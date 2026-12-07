@@ -447,6 +447,42 @@ def test_task_xml():
            "task XML escapes paths")
 
 
+def test_selftest_not_study_time():
+    """A session started as a self-test stays in the history but is not study time (day totals, months, year)."""
+    from voidlock.core import SessionController
+    d = tmp()
+    st = S.Store(d)
+    sl = study.StudyLog(st)
+    today = date.today()
+
+    class G:
+        launched_at = 0
+        attempts = 0
+        def ensure(self): return True
+        def status(self): return {"alive": True}
+    sc = SessionController(st, G())
+    sc.start(10, "Chem", False, True)
+    ok(json.loads((d / "session.json").read_text(encoding="utf-8")).get("selftest") is True, "the running session file remembers it is a self-test")
+    sc2 = SessionController(st, G())
+    ok(sc2.selftest is True, "after a restart the session is still a self-test")
+    sc2.started_at -= 1200; sc2.ends_at -= 1200
+    sc2.end("ended")
+    rec = st.history[-1]
+    ok(rec.get("selftest") is True and rec["focus_sec"] >= 590, "the self-test is saved in the history with its flag")
+    ok(sl.day_sessions_sec(today) == 0 and sl.day_sec(today, False) == 0, "a self-test adds nothing to the day's study time")
+    ok(sum(sl.year_summary(today.year)["months"][i][0] for i in range(12)) == 0 and sum(m[0] for m in sl.month_totals(today.year)) == 0,
+       "a self-test adds nothing to the month / year totals")
+    sc3 = SessionController(st, G())
+    sc3.start(10, "Chem")
+    sc3.started_at -= 600; sc3.ends_at -= 600
+    sc3.end("ended")
+    ok("selftest" not in st.history[-1] and sl.day_sessions_sec(today) >= 590, "a normal session still counts as study time")
+    ok(S.counts_as_study(st.history[-1]) and not S.counts_as_study(rec), "counts_as_study tells them apart")
+    # the flag survives a reload and the sync copy
+    st2 = S.Store(d)
+    ok(any(r.get("selftest") for r in st2.history), "the flag survives saving and loading")
+
+
 def test_session_rules_only_grow():
     """The rules of a running session can be added to, never removed (UI frozen set + guard merge)."""
     from voidlock.core import SessionController

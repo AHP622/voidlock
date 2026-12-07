@@ -56,6 +56,7 @@ class SessionController(QObject):
         self.remaining = 0.0
         self.subject = ""
         self.strict = False
+        self.selftest = False   # a self-test: saved in the history, but not counted as study time
         self.started_at = 0.0
         self.ends_at = 0.0
         self.gstat = {"alive": False}
@@ -79,7 +80,7 @@ class SessionController(QObject):
         write_json(self.store.p_session, {
             "state": state, "session_id": self.session_id, "started_at": self.started_at,
             "ends_at": self.ends_at, "remaining": self.remaining, "planned_sec": self.planned,
-            "subject": self.subject, "strict": self.strict, "blocked": self.blocked_list(),
+            "subject": self.subject, "strict": self.strict, "selftest": self.selftest, "blocked": self.blocked_list(),
         })
 
     def sync_rules(self):
@@ -91,7 +92,7 @@ class SessionController(QObject):
         return self.state in ("running", "paused")
 
     # ---- transitions
-    def start(self, minutes, subject="", strict=False):
+    def start(self, minutes, subject="", strict=False, selftest=False):
         if self.active:
             return False
         self.session_id = uid()
@@ -100,6 +101,7 @@ class SessionController(QObject):
         self.remaining = self.planned
         self.subject = (subject or "").strip()
         self.strict = bool(strict)
+        self.selftest = bool(selftest)
         self.started_at = time.time()
         self.ends_at = self.started_at + self.planned
         self.state = "running"
@@ -155,6 +157,8 @@ class SessionController(QObject):
                "end": time.time(), "planned_min": round(self.planned / 60),
                "focus_sec": focus, "status": status, "blocked_count": killed,
                "strict": self.strict}
+        if self.selftest:
+            rec["selftest"] = True
         write_json(self.store.p_session, {"state": "idle", "session_id": self.session_id})
         if focus >= 60 or status == "completed":
             self.store.add_record(rec)
@@ -206,6 +210,7 @@ class SessionController(QObject):
         self.planned = float(st.get("planned_sec", 0))
         self.subject = st.get("subject", "")
         self.strict = bool(st.get("strict", False))
+        self.selftest = bool(st.get("selftest", False))
         self.frozen = {str(b["exe"]).strip().lower(): b for b in st.get("blocked") or []
                        if isinstance(b, dict) and b.get("exe")}
         self.started_at = float(st.get("started_at", time.time()))

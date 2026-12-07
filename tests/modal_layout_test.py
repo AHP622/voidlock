@@ -10,7 +10,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QLabel, QScrollArea, QWidget, QVBoxLayout, QHBoxLayout
 from voidlock import i18n
 from voidlock.store import Store
-st = Store(); st.settings["play_tracking"] = False; st.save_settings()
+st = Store(); st.settings["play_tracking"] = False; st.settings["intro_done"] = True; st.save_settings()   # no first-run welcome in the way
 lang = sys.argv[1] if len(sys.argv) > 1 else "en"
 i18n.set_language(lang)
 from voidlock.theme import stylesheet, font
@@ -19,6 +19,7 @@ if lang == "fa":
     i18n.install_hooks(); app.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
 from voidlock.guard import GuardClient
 from voidlock.app import MainWindow
+MainWindow._intro_start = lambda self: None          # the first-run welcome is a blocking dialog: keep it out of the way
 from voidlock.overlays import Modal
 from voidlock.pages_c import ExamEditor, SubjectForm
 from voidlock.pages_b import ScheduleForm, ClassForm
@@ -71,6 +72,21 @@ for W, H in ((900, 640), (1280, 800)):
         bad = problems(m.panel)
         ok(not bad and m.panel.width() >= body.minimumSizeHint().width(), f"[{lang} {W}x{H}] '{name}' dialog is not squashed {bad[:3]}")
         m.finish(False); pump(250)
+    win.scanner.stop(); win.guard.stop(); win.close(); pump(100)
+
+# the report dialog with the CUSTOM period: the panel must grow with the form (it used to stay at its first height and squash the rows)
+for H in (800, 560):
+    win = MainWindow(st, GuardClient(st)); win.resize(1100, H); win.show(); pump(400)
+    form = ReportForm(win)
+    m = win.new_modal().build("Export study report", None, form, "OK", "Cancel", width=540, scroll=True)
+    m.open(); pump(450)
+    form.period.set_current(5); pump(450)
+    bad = problems(m.panel)
+    room = win.height() - 16
+    ok(not bad and m.panel.height() <= room + 1, f"[{lang} h={H}] report dialog with a custom period is not squashed and fits the window {bad[:3]}")
+    if H == 800:
+        ok(m.panel.height() >= min(room, form.sizeHint().height()) - 40, f"[{lang}] the panel grew for the date rows")
+    m.finish(False); pump(250)
     win.scanner.stop(); win.guard.stop(); win.close(); pump(100)
 
 # negative control: three full-width steppers in a 464 px column ARE flagged

@@ -690,6 +690,11 @@ def _day(rec):
         return None
 
 
+def counts_as_study(rec):
+    """A focus session started as a self-test (\"selftest\": true) is kept in the history but is NOT study time."""
+    return not (isinstance(rec, dict) and rec.get("selftest"))
+
+
 def focus_by_day(history):
     out = {}
     for r in history:

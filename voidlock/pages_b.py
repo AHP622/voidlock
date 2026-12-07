@@ -935,7 +935,7 @@ class AnalyticsPage(Page):
             col.setSpacing(1)
             col.addWidget(label(r.get("subject") or "Focus session", 14, QFont.Weight.DemiBold))
             dt = datetime.fromtimestamp(r["start"])
-            col.addWidget(label(i18n.fmt_when(dt) + (" · " + i18n.tr("strict") if r.get("strict") else ""), 12, color=T.text3))
+            col.addWidget(label(i18n.fmt_when(dt) + (" · " + i18n.tr("strict") if r.get("strict") else "") + (" · " + i18n.tr("self-test") if r.get("selftest") else ""), 12, color=T.text3))
             row.addLayout(col, 1)
             row.addWidget(label(i18n.tr(fmt_hm(r["focus_sec"])) + " / " + i18n.tr(f"{r['planned_min']}m"), 13, color=T.text2, mono=True))
             text, color = STATUS_LOOK.get(r.get("status"), ("ENDED", T.text2))

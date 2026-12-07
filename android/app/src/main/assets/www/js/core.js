@@ -174,7 +174,7 @@
   function daySec(db, date, includeRunning) {
     var k = typeof date === 'string' ? date : dkey(date), t = 0;
     db.entries.forEach(function (e) { if (e.date === k) t += e.sec | 0; });
-    db.sessions.forEach(function (r) { if (sessionDay(r) === k) t += (r.focus_sec | 0); });
+    db.sessions.forEach(function (r) { if (!r.selftest && sessionDay(r) === k) t += (r.focus_sec | 0); });   // a self-test is not study time
     if (includeRunning !== false && db.active && dkey(new Date(db.active.started * 1000)) === k) t += Math.floor(elapsed(db));
     return t;
   }
@@ -189,7 +189,7 @@
     }
     db.entries.forEach(function (e) { if (e.date === k) add(e.subject, null, e.sec | 0); });
     db.sessions.forEach(function (r) {
-      if (sessionDay(r) !== k) return;
+      if (r.selftest || sessionDay(r) !== k) return;
       var s = db.subjects.find(function (x) { return sameName(x.name, r.subject || ''); });
       add(s ? s.id : '', s ? null : (r.subject || '?'), r.focus_sec | 0);
     });

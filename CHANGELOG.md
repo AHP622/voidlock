@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.14.76
+* Self-test sessions. The "Custom session" window has a new switch, "Self-test (not counted as study time)". A focus session started with it is still saved in the session history (marked "self-test"), but its time is NOT added to the study hours: not in the day total, the subject share, the charts, the streak, the heat map or the monthly / yearly totals. It is meant for taking a test from yourself. It works the same on the phone: self-test sessions that come from the computer are left out of the phone's study time too.
+* Fixed the "Export study report" window: choosing "Custom" (or changing the period or format) made the rows of the window squashed and cut off, because the window did not grow with its content. It now resizes, and scrolls when the screen is too short.
 ## 1.14.75
 * Fixed the Rewards page: after claiming a reward (while an unused ticket exists) the big points number turned into the text of a button object ("<voidlock.widgets.Button(0x...) at 0x...>") when the count-up animation finished. The final number is now captured properly.
 * Phone: the "What's new" sheet shows only the notes of the new version; the entries of 1.14.71 to 1.14.74 no longer repeat each other's changes.

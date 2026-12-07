@@ -135,6 +135,8 @@ class StudyLog:
             ent_subj[(k, e.get("subject"))] = ent_subj.get((k, e.get("subject")), 0) + sec
         for r in hist:
             try:
+                if r.get("selftest"):
+                    continue                    # a self-test is not study time
                 k = datetime.fromtimestamp(r["start"]).date().isoformat()
                 fs = int(r.get("focus_sec", 0))
                 sess_day[k] = sess_day.get(k, 0) + fs
@@ -639,6 +641,8 @@ class StudyLog:
                 sec[int(e["date"][5:7]) - 1] += e["sec"]
         for r in self.store.history:
             try:
+                if r.get("selftest"):
+                    continue
                 dt = datetime.fromtimestamp(r["start"])
                 if dt.year == year:
                     sec[dt.month - 1] += int(r.get("focus_sec", 0))
@@ -664,6 +668,8 @@ class StudyLog:
             per_day[e["date"]] = per_day.get(e["date"], 0) + e["sec"]
         for r in self.store.history:
             try:
+                if r.get("selftest"):
+                    continue
                 k = datetime.fromtimestamp(r["start"]).date().isoformat()
                 per_day[k] = per_day.get(k, 0) + int(r.get("focus_sec", 0))
             except Exception:

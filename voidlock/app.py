@@ -974,7 +974,7 @@ class MainWindow(QMainWindow):
             pg.refresh()
         self.toast("All data was reset to defaults.", "info")
 
-    def start_session(self, minutes, subject="", strict=False):
+    def start_session(self, minutes, subject="", strict=False, selftest=False):
         s = self.session
         if s.active:
             self.toast("A session is already in progress.", "warn")
@@ -989,9 +989,9 @@ class MainWindow(QMainWindow):
             return False
         if s.state == "completed":
             s.dismiss()
-        ok = s.start(minutes, subject, strict)
+        ok = s.start(minutes, subject, strict, selftest)
         if ok:
-            self.toast(f"Focus session started · {minutes} min", "success")
+            self.toast(f"Self-test started · {minutes} min (not counted as study time)" if selftest else f"Focus session started · {minutes} min", "success")
         return ok
 
     def quick_start_default(self):
@@ -1022,10 +1022,15 @@ class MainWindow(QMainWindow):
         strict = Toggle(self.plan["strict"])
         r2.addWidget(strict)
         lay.addLayout(r2)
+        r3 = QHBoxLayout()
+        r3.addWidget(label("Self-test (not counted as study time)", 13, QFont.Weight.DemiBold), 1)
+        selftest = Toggle(False)
+        r3.addWidget(selftest)
+        lay.addLayout(r3)
         m = self.new_modal().build("Custom session", None, body, "Start", icon="sessions")
         if m.exec_modal():
             self.plan.update({"minutes": dur.value(), "subject": subj.text().strip(), "strict": strict.isChecked()})
-            self.start_session(dur.value(), subj.text().strip(), strict.isChecked())
+            self.start_session(dur.value(), subj.text().strip(), strict.isChecked(), selftest.isChecked())
 
     def end_flow(self):
         if self.session.strict:

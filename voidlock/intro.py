@@ -111,6 +111,9 @@ TABS = {
 }
 
 NEWS = {
+    "1.14.76": (
+        ["Self-test: the Custom session window has a new switch. A session started with it is kept in your history but is not counted in your study hours (on the computer and on the phone). The report window also no longer gets squashed when you choose a custom period."],
+        ["آزمون از خودم: پنجره‌ی جلسه‌ی سفارشی یک کلید تازه دارد. جلسه‌ای که با آن شروع شود در تاریخچه می‌ماند ولی در ساعت مطالعه (روی کامپیوتر و گوشی) حساب نمی‌شود. پنجره‌ی گزارش هم وقتی بازه‌ی دلخواه را انتخاب می‌کنید دیگر فشرده و بریده نمی‌شود."]),
     "1.14.75": (
         ["Fixed the Rewards page: after claiming a reward, the big points number could turn into a strange text like \"<...Button(0x...) at 0x...>\"."],
         ["صفحه‌ی جایزه‌ها درست شد: بعد از دریافت جایزه، عدد بزرگ امتیاز ممکن بود به یک متن عجیب مثل «<...Button(0x...) at 0x...>» تبدیل شود."]),

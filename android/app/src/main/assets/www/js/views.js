@@ -110,7 +110,7 @@
         return h('div', { class: 'item' }, subjectDot(s.color), h('div', { class: 'grow' }, h('b', null, I18n.subjName(s)), h('div', { class: 'small dim' }, I18n.dur(e.sec) + (e.source === 'manual' ? ' · ✎' : ''))),
           h('button', { class: 'icon-btn', 'aria-label': t('delete'), html: UI.icon('trash'), onclick: function () { Core.removeEntry(db, e.id); App.changed(); } }));
       })) : Art.empty('entries', t('no_entries'))));
-      if (db.sessions.some(function (r) { return Core.dkey(new Date(r.start * 1000)) === today; })) host.appendChild(h('div', { class: 'small dim', style: { textAlign: 'center', marginBottom: '10px' } }, t('sessions_note')));
+      if (db.sessions.some(function (r) { return !r.selftest && Core.dkey(new Date(r.start * 1000)) === today; })) host.appendChild(h('div', { class: 'small dim', style: { textAlign: 'center', marginBottom: '10px' } }, t('sessions_note')));
     }
     App.tick = hero.update;
   };

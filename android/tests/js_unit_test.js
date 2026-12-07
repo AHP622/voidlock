@@ -50,6 +50,8 @@ Core.startTimer(db, m.id, Date.now() / 1000); Core.stopTimer(db, Date.now() / 10
 ok(db.entries.filter((e) => e.source === 'stopwatch').length === 2, 'a stopwatch shorter than 5 seconds logs nothing');
 db.sessions.push({ id: 'sess1', start: new Date(2026, 0, 12, 10, 0, 0).getTime() / 1000, subject: 'Math', planned_min: 25, focus_sec: 1500, status: 'completed' });
 ok(Core.daySec(db, '2026-01-12') === 1500 && Core.daySubjectTimes(db, '2026-01-12')[0].subject.id === m.id, "a computer focus session counts in the day's total and is matched to the subject by name");
+db.sessions.push({ id: 'sess2', start: new Date(2026, 0, 12, 12, 0, 0).getTime() / 1000, subject: 'Math', planned_min: 30, focus_sec: 1800, status: 'completed', selftest: true });
+ok(Core.daySec(db, '2026-01-12') === 1500 && Core.daySubjectTimes(db, '2026-01-12')[0].sec === 1500, "a self-test session is not counted as study time");
 Core.setCounter(db, 'tests', '2026-01-12', m.id, 5); Core.setCounter(db, 'tests', '2026-01-12', m.id, -3);
 ok(Core.counter(db, 'tests', '2026-01-12', m.id) === 0 && !db.tests['2026-01-12'], 'a counter never goes below zero and leaves no empty day');
 

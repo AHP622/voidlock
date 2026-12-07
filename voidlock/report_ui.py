@@ -64,7 +64,7 @@ class ReportForm(QWidget):
         self.note_l = label("NOTES FOR THE ADVISOR (shown with the study plan in the web page)", 10, QFont.Weight.Bold, T.text3, spacing=2, wrap=True)
         self.note = QPlainTextEdit()
         self.note.setPlaceholderText(i18n.tr("e.g. this week: focus on chemistry and calculus, tests solved timed, two days lost to illness"))
-        self.note.setFixedHeight(84)
+        self.note.setFixedHeight(96)
         self.note.setTabChangesFocus(True)
         lay.addWidget(self.note_l)
         lay.addWidget(self.note)
@@ -186,7 +186,7 @@ def export_report(ctx):
     form = ReportForm(ctx)
     m = ctx.new_modal().build("Export study report",
                               "For your advisor or parents: study time, time per subject, charts, exam results and progress, the weekly timetable and the daily plans (in the HTML page).",
-                              form, "Choose file…", icon="download", width=540, validator=form.valid)
+                              form, "Choose file…", icon="download", width=540, validator=form.valid, scroll=True)
     form.changed.connect(m.revalidate)
     if not m.exec_modal():
         return None
