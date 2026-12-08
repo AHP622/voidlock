@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.14.77
+* Focus sessions are no longer counted in the study hours by default (the big Start button, the presets, scheduled sessions and the Custom session window). They are still saved in the session history. The Custom session window has the switch "Count this session in study time" (off by default) for the times you do want it.
+* Sessions page: every saved session has a button, "Count it" / "Don't count", to move it in or out of the study hours afterwards. The change reaches the phone with the next sync. Sessions saved before this version keep counting until you change them.
+* The Study Timer page on the computer now shows the same day total as the phone (subject timers and manual time, plus only the focus sessions that are set to count).
 ## 1.14.76
 * Self-test sessions. The "Custom session" window has a new switch, "Self-test (not counted as study time)". A focus session started with it is still saved in the session history (marked "self-test"), but its time is NOT added to the study hours: not in the day total, the subject share, the charts, the streak, the heat map or the monthly / yearly totals. It is meant for taking a test from yourself. It works the same on the phone: self-test sessions that come from the computer are left out of the phone's study time too.
 * Fixed the "Export study report" window: choosing "Custom" (or changing the period or format) made the rows of the window squashed and cut off, because the window did not grow with its content. It now resizes, and scrolls when the screen is too short.

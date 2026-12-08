@@ -748,7 +748,7 @@ class OverviewPage(Page):
             total, rem = 1.0, 1.0
         elif state in ("running", "paused"):
             l1 = (subj or "Focus session")
-            l2 = f"{round(s.planned / 60)} min" + (DB.tx(" · self-test", " · آزمون") if getattr(s, "selftest", False) else "")
+            l2 = f"{round(s.planned / 60)} min"
             total, rem = s.planned, s.remaining
         else:
             l1 = f"Saved · +{round(s.planned / 60)} min focus"

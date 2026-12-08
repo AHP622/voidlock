@@ -30,6 +30,10 @@
     },
     order: ['today', 'stats', 'exams', 'tasks', 'more'],
     news: {
+      '1.14.77': {
+        fa: ['جلسه‌های تمرکز کامپیوتر فقط وقتی در ساعت مطالعه‌ی گوشی حساب می‌شوند که روی کامپیوتر «حساب شود» انتخاب شده باشد. حالا ساعت مطالعه‌ی روز در گوشی و کامپیوتر یکی است.'],
+        en: ['Focus sessions from the computer count in the phone\u2019s study hours only when they are set to count on the computer. The day\u2019s study time is now the same on the phone and the computer.']
+      },
       '1.14.76': {
         fa: ['جلسه‌هایی که روی کامپیوتر به‌عنوان «آزمون از خودم» شروع شوند در ساعت مطالعه‌ی گوشی هم حساب نمی‌شوند.'],
         en: ['Focus sessions started on the computer as a \u201cSelf-test\u201d are no longer counted in the phone\u2019s study hours either.']

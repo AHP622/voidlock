@@ -111,6 +111,9 @@ TABS = {
 }
 
 NEWS = {
+    "1.14.77": (
+        ["Focus sessions are no longer counted in your study hours by default (they stay in your history). The Custom session window has a switch to count one when you want. In the Sessions page, each saved session has a button to count it or not afterwards. The computer and the phone now show the same study time for the day."],
+        ["جلسه‌های تمرکز دیگر به‌صورت پیش‌فرض در ساعت مطالعه حساب نمی‌شوند (در تاریخچه می‌مانند). در پنجره‌ی جلسه‌ی سفارشی کلیدی هست که اگر خواستی حسابش کند. در صفحه‌ی جلسه‌ها کنار هر جلسه‌ی ذخیره‌شده دکمه‌ی «حساب شود / حساب نشود» هست. حالا کامپیوتر و گوشی ساعت مطالعه‌ی روز را یکسان نشان می‌دهند."]),
     "1.14.76": (
         ["Self-test: the Custom session window has a new switch. A session started with it is kept in your history but is not counted in your study hours (on the computer and on the phone). The report window also no longer gets squashed when you choose a custom period."],
         ["آزمون از خودم: پنجره‌ی جلسه‌ی سفارشی یک کلید تازه دارد. جلسه‌ای که با آن شروع شود در تاریخچه می‌ماند ولی در ساعت مطالعه (روی کامپیوتر و گوشی) حساب نمی‌شود. پنجره‌ی گزارش هم وقتی بازه‌ی دلخواه را انتخاب می‌کنید دیگر فشرده و بریده نمی‌شود."]),

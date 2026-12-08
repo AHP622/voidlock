@@ -56,7 +56,7 @@ class SessionController(QObject):
         self.remaining = 0.0
         self.subject = ""
         self.strict = False
-        self.selftest = False   # a self-test: saved in the history, but not counted as study time
+        self.selftest = False   # True = NOT counted as study time (the name is from 1.14.76; kept so saved data and the phone still understand it)
         self.started_at = 0.0
         self.ends_at = 0.0
         self.gstat = {"alive": False}

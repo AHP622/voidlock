@@ -448,7 +448,7 @@ def test_task_xml():
 
 
 def test_selftest_not_study_time():
-    """A session started as a self-test stays in the history but is not study time (day totals, months, year)."""
+    """A session flagged \"selftest\" (= not counted) stays in the history but is not study time (day totals, months, year)."""
     from voidlock.core import SessionController
     d = tmp()
     st = S.Store(d)
@@ -478,6 +478,12 @@ def test_selftest_not_study_time():
     sc3.end("ended")
     ok("selftest" not in st.history[-1] and sl.day_sessions_sec(today) >= 590, "a normal session still counts as study time")
     ok(S.counts_as_study(st.history[-1]) and not S.counts_as_study(rec), "counts_as_study tells them apart")
+    # moving a saved session in and out of the study hours (what the Sessions page button does)
+    rec2 = st.history[-1]
+    rec2["selftest"] = True; sl._gen += 1
+    ok(sl.day_sessions_sec(today) == 0, "flagging a saved session takes it out of the study hours")
+    rec2.pop("selftest"); sl._gen += 1
+    ok(sl.day_sessions_sec(today) >= 590, "un-flagging puts it back")
     # the flag survives a reload and the sync copy
     st2 = S.Store(d)
     ok(any(r.get("selftest") for r in st2.history), "the flag survives saving and loading")

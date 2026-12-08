@@ -935,16 +935,33 @@ class AnalyticsPage(Page):
             col.setSpacing(1)
             col.addWidget(label(r.get("subject") or "Focus session", 14, QFont.Weight.DemiBold))
             dt = datetime.fromtimestamp(r["start"])
-            col.addWidget(label(i18n.fmt_when(dt) + (" · " + i18n.tr("strict") if r.get("strict") else "") + (" · " + i18n.tr("self-test") if r.get("selftest") else ""), 12, color=T.text3))
+            col.addWidget(label(i18n.fmt_when(dt) + (" · " + i18n.tr("strict") if r.get("strict") else "") + (" · " + i18n.tr("not counted in study time") if r.get("selftest") else ""), 12, color=T.text3))
             row.addLayout(col, 1)
             row.addWidget(label(i18n.tr(fmt_hm(r["focus_sec"])) + " / " + i18n.tr(f"{r['planned_min']}m"), 13, color=T.text2, mono=True))
             text, color = STATUS_LOOK.get(r.get("status"), ("ENDED", T.text2))
             row.addWidget(Pill(text, color, px=10))
+            # one click moves a session in or out of the study hours (this also reaches the phone through the sync)
+            b = Button("Count it" if r.get("selftest") else "Don't count", "ghost", height=30)
+            b.clicked.connect(lambda _=False, rec=r: self.toggle_counted(rec))
+            row.addWidget(b)
             w = QWidget()
             w.setLayout(row)
             self.recent_box.addWidget(w)
             if i < min(8, len(h)) - 1:
                 self.recent_box.addWidget(Divider())
+
+
+    def toggle_counted(self, rec):
+        """Flips one saved focus session between 'counts as study time' and 'does not'."""
+        if rec.get("selftest"):
+            rec.pop("selftest", None)
+        else:
+            rec["selftest"] = True
+        self.ctx.store.save_history()
+        self.ctx.study._gen += 1                 # the per-day totals are rebuilt
+        for pg in self.ctx.pages.values():
+            pg.refresh()
+        self.ctx._on_changed()
 
 
 # ============================================================ SETTINGS
